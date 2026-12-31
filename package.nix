@@ -10,6 +10,8 @@
 , findutils
 , gnugrep
 , gnused
+, libx11
+, libxrandr
 , libnotify
 , p7zip
 , util-linux
@@ -37,12 +39,17 @@ stdenv.mkDerivation {
 
   src = lib.fileset.toSource {
     root = ./.;
-    fileset = lib.fileset.unions [ ./five-nights-at-freddys-4-demo ./icon.png ];
+    fileset = lib.fileset.unions [ ./five-nights-at-freddys-4-demo ./icon.png ./cover.c ];
   };
 
   nativeBuildInputs = [ makeWrapper copyDesktopItems ];
+  buildInputs = [ libx11 libxrandr ];
   dontConfigure = true;
-  dontBuild = true;
+  buildPhase = ''
+    runHook preBuild
+    $CC -O2 -Wall -Wextra -o cover cover.c -lX11 -lXrandr
+    runHook postBuild
+  '';
 
   desktopItems = [
     (makeDesktopItem {
@@ -60,11 +67,12 @@ stdenv.mkDerivation {
     runHook preInstall
     install -Dm755 five-nights-at-freddys-4-demo $out/bin/five-nights-at-freddys-4-demo
     install -Dm644 icon.png $out/share/icons/hicolor/256x256/apps/five-nights-at-freddys-4-demo.png
+    install -Dm755 cover $out/libexec/five-nights-at-freddys-4-demo/cover
     runHook postInstall
   '';
 
   postFixup = ''
-    wrapProgram $out/bin/five-nights-at-freddys-4-demo ${lib.escapeShellArgs wrapperArgs}
+    wrapProgram $out/bin/five-nights-at-freddys-4-demo ${lib.escapeShellArgs wrapperArgs} --set FIVENIGHTSATFREDDYS4DEMO_COVER $out/libexec/five-nights-at-freddys-4-demo/cover
   '';
 
   meta = {
