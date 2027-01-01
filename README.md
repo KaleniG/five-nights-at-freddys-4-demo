@@ -85,7 +85,7 @@ There is also `overlays.default`, which adds `pkgs.five-nights-at-freddys-4-demo
 
 ```sh
 sudo dpkg --add-architecture i386 && sudo apt update
-sudo apt install wine wine32:i386 7zip xdotool gcc libx11-dev xwayland libxrandr-dev
+sudo apt install wine wine32:i386 7zip xdotool gcc libx11-dev xwayland gcc-mingw-w64-i686 libxrandr-dev
 ```
 
 Then, in the folder with this README:
@@ -99,7 +99,7 @@ Then, in the folder with this README:
 ## Fedora
 
 ```sh
-sudo dnf install wine 7zip xdotool gcc libX11-devel xorg-x11-server-Xwayland libXrandr-devel
+sudo dnf install wine 7zip xdotool gcc libX11-devel xorg-x11-server-Xwayland mingw32-gcc libXrandr-devel
 ```
 
 Then the same three commands as for [Debian](#debian-ubuntu-mint).
@@ -107,7 +107,7 @@ Then the same three commands as for [Debian](#debian-ubuntu-mint).
 ## Arch
 
 ```sh
-sudo pacman -S wine 7zip xdotool gcc libx11 xorg-xwayland libxrandr
+sudo pacman -S wine 7zip xdotool gcc libx11 xorg-xwayland mingw-w64-gcc libxrandr
 ```
 
 Then the same three commands as for [Debian](#debian-ubuntu-mint).
@@ -115,8 +115,8 @@ Then the same three commands as for [Debian](#debian-ubuntu-mint).
 ## Other Linux
 
 Install Wine 10 or newer with support for 32-bit programs, and `7z` (or `bsdtar`) for the archive,
-`xdotool`, `gcc` with the headers of X11, `Xwayland`. Then use the same three commands as for
-[Debian](#debian-ubuntu-mint).
+`xdotool`, `gcc` with the headers of X11, `Xwayland`, `i686-w64-mingw32-gcc`. Then use the same
+three commands as for [Debian](#debian-ubuntu-mint).
 
 ## Windows
 
@@ -166,6 +166,12 @@ small program, keeps the screen black until the picture is there.
 screen, but the mouse acts as if it was in the middle. So the script starts the game in an X server
 of its own (`Xwayland`, in full screen), where it can move the window to the middle. This needs a
 desktop with Wayland; elsewhere, the game starts without it.
+
+**The mouse.** The engine of this game can draw a mouse pointer of its own. Then it holds the real
+mouse in the middle of the screen and moves the pointer by as much as the mouse moves away from
+there. With a mouse that only knows places, as in a virtual machine, it doesn't move at all.
+`mouse/start.c` starts the game with `mouse/mouse.c` loaded into it, which puts the pointer where
+the mouse is. This only changes the game in memory.
 
 Tested in December 2026 with Wine 11.21 on NixOS with GNOME. The other systems are not tested.
 

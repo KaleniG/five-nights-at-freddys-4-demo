@@ -17,12 +17,24 @@
 , util-linux
 , xdotool
 , xwayland
+, pkgsCross
   # Where the game is kept, e.g. "$HOME/Games/FiveNightsAtFreddys4Demo".
   # null: ~/.local/share/five-nights-at-freddys-4-demo
 , gameFolder ? null
 }:
 
 let
+  # Two small Windows programs that are loaded with the game, see the folder mouse
+  helper = (pkgsCross.mingw-msvcrt-i686 or pkgsCross.mingw32).stdenv.mkDerivation {
+    name = "five-nights-at-freddys-4-demo-helper";
+    src = ./mouse;
+    buildPhase = ''
+      $CC -O2 -Wall -Wextra -static -o start.exe start.c
+      $CC -O2 -Wall -Wextra -static -shared -o mouse.dll mouse.c
+    '';
+    installPhase = "install -Dm644 -t $out start.exe mouse.dll";
+  };
+
   wrapperArgs = [
     "--set" "FIVENIGHTSATFREDDYS4DEMO_PACKAGED" "1"
     "--prefix" "PATH" ":" (lib.makeBinPath [
@@ -39,7 +51,7 @@ stdenv.mkDerivation {
 
   src = lib.fileset.toSource {
     root = ./.;
-    fileset = lib.fileset.unions [ ./five-nights-at-freddys-4-demo ./icon.png ./cover.c ];
+    fileset = lib.fileset.unions [ ./five-nights-at-freddys-4-demo ./icon.png ./cover.c ./mouse ];
   };
 
   nativeBuildInputs = [ makeWrapper copyDesktopItems ];
@@ -72,7 +84,7 @@ stdenv.mkDerivation {
   '';
 
   postFixup = ''
-    wrapProgram $out/bin/five-nights-at-freddys-4-demo ${lib.escapeShellArgs wrapperArgs} --set FIVENIGHTSATFREDDYS4DEMO_COVER $out/libexec/five-nights-at-freddys-4-demo/cover
+    wrapProgram $out/bin/five-nights-at-freddys-4-demo ${lib.escapeShellArgs wrapperArgs} --set FIVENIGHTSATFREDDYS4DEMO_COVER $out/libexec/five-nights-at-freddys-4-demo/cover --set FIVENIGHTSATFREDDYS4DEMO_HELPER ${helper}
   '';
 
   meta = {
