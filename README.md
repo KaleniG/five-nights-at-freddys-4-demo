@@ -149,7 +149,12 @@ somewhere else, set `FIVENIGHTSATFREDDYS4DEMO_DIR` to that folder, or `gameFolde
 
 ## How it works
 
-The game gets a Wine folder of its own. It is not changed in any way.
+The game gets a Wine folder of its own. Only one bit in the installed copy is changed, see the next
+paragraph.
+
+**Memory.** Windows gives old programs 2 GB of memory. With Wine, that isn't enough for all the
+pictures and sounds of this game, and it would crash in the middle of playing. One bit at the start
+of a program says that it can handle 4 GB. The script sets it before the game starts.
 
 **Full screen.** The game switches the screen to a small resolution. With Wine's setting
 `EmulateModeset`, Wine enlarges the picture instead, and the real screen stays as it is.
